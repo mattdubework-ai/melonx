@@ -27,7 +27,8 @@ extension WASubscribableService {
 enum RemoteControllerWiFiAwareAvailability {
     static var isSupported: Bool {
         guard #available(iOS 26.0, *) else { return false }
-        return WACapabilities.supportedFeatures.contains(.wifiAware)
+        // skyrim-iphone: always use the plain TCP listener so a PC can connect over USB (iproxy)
+        return false
     }
 }
 #else

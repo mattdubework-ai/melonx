@@ -158,7 +158,6 @@ jobs:
           ditto "$app_path" "$IPA_OUTPUT_DIR/Payload/MeloNX.app"
           test -f "$IPA_OUTPUT_DIR/Payload/MeloNX.app/Frameworks/Ryujinx.Headless.SDL2.dylib"
           ditto "$PWD/src/MeloNX/MeloNX/MeloNX.entitlements" "$IPA_OUTPUT_DIR/MeloNX-signing-entitlements.plist"
-          /usr/libexec/PlistBuddy -c "Print :com.apple.developer.wifi-aware" "$IPA_OUTPUT_DIR/MeloNX-signing-entitlements.plist"
           (cd "$IPA_OUTPUT_DIR" && zip -qry MeloNX-unsigned.ipa Payload)
           du -sh "$IPA_OUTPUT_DIR/MeloNX-unsigned.ipa"
 
