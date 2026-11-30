@@ -55,7 +55,8 @@ struct RemoteControllerState {
 enum RemoteControllerPacket {
     private static let hasMotionFlag: UInt8 = 1 << 0
 
-    static let byteCount = 1 + 1 + 2 + 4 + 8 + 8 + 8 + 12 + 12
+    // version, flags, pad, sequence, timestamp, buttons, 4 stick floats, accel, gyro (was 8 for the sticks: 56 != the 64 bytes encode writes)
+    static let byteCount = 1 + 1 + 2 + 4 + 8 + 8 + 16 + 12 + 12
 
     static func encode(_ state: RemoteControllerState) -> Data {
         var data = Data()
