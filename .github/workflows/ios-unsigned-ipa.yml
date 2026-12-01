@@ -1,8 +1,8 @@
 name: iOS unsigned IPA
 run-name: iOS unsigned IPA (${{ github.ref_name }})
 
-# skyrim-iphone: MeloNX 2.7 + RemotePad. Builds the .NET core (Ryujinx.Library.dylib) first,
-# because the Xcode project links it from src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/.
+# skyrim-iphone: MeloNX 2.7 + RemotePad. The Xcode project links the core from
+# src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/Ryujinx.Library.dylib (committed, see below).
 on:
   workflow_dispatch:
   push:
@@ -36,18 +36,10 @@ jobs:
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
 
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-
-      - name: Install .NET iOS workload
-        run: dotnet workload install ios
-
-      - name: Build Ryujinx.Library.dylib (NativeAOT, ios-arm64)
-        run: |
-          set -euo pipefail
-          dotnet publish src/Ryujinx.Library/Ryujinx.Library.csproj -c Release -r ios-arm64
-          test -f src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/Ryujinx.Library.dylib
+      - name: Check prebuilt core
+        # shortcut: Ryujinx.Library.dylib is the official MeloNX 2.7 release binary (its LibHac 0.21.0-alpha.129
+        # package is not public, so the core cannot be built here). Rebuild from source once that package is published.
+        run: test -f src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/Ryujinx.Library.dylib
 
       - name: Build unsigned app
         run: |
