@@ -1,0 +1,85 @@
+name: iOS unsigned IPA
+run-name: iOS unsigned IPA (${{ github.ref_name }})
+
+# skyrim-iphone: MeloNX 2.7 + RemotePad. Builds the .NET core (Ryujinx.Library.dylib) first,
+# because the Xcode project links it from src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - skyrim-2.7
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODE_PROJECT: src/MeloNX/MeloNX.xcodeproj
+  XCODE_SCHEME: MeloNX
+  DERIVED_DATA_PATH: build/DerivedData
+  IPA_OUTPUT_DIR: build/ipa
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          xcode="$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -n 1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install .NET iOS workload
+        run: dotnet workload install ios
+
+      - name: Build Ryujinx.Library.dylib (NativeAOT, ios-arm64)
+        run: |
+          set -euo pipefail
+          dotnet publish src/Ryujinx.Library/Ryujinx.Library.csproj -c Release -r ios-arm64
+          test -f src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/Ryujinx.Library.dylib
+
+      - name: Build unsigned app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release \
+            -sdk iphoneos -destination "generic/platform=iOS" \
+            -derivedDataPath "$DERIVED_DATA_PATH" \
+            clean build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM=""
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeloNX-build-logs
+          path: ${{ env.DERIVED_DATA_PATH }}/Logs
+          if-no-files-found: ignore
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          app="$(find "$DERIVED_DATA_PATH/Build/Products/Release-iphoneos" -maxdepth 1 -name 'MeloNX.app' -type d -print -quit)"
+          test -n "$app"
+          find "$app" -name 'Ryujinx.Library.dylib' | grep -q .
+          mkdir -p "$IPA_OUTPUT_DIR/Payload"
+          ditto "$app" "$IPA_OUTPUT_DIR/Payload/MeloNX.app"
+          (cd "$IPA_OUTPUT_DIR" && zip -qry MeloNX-2.7-remotepad-unsigned.ipa Payload)
+          du -sh "$IPA_OUTPUT_DIR/MeloNX-2.7-remotepad-unsigned.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeloNX-unsigned-ipa
+          path: ${{ env.IPA_OUTPUT_DIR }}/MeloNX-2.7-remotepad-unsigned.ipa
+          if-no-files-found: error
