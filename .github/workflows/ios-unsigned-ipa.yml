@@ -32,10 +32,8 @@ jobs:
       - name: Select newest Xcode
         run: |
           set -euo pipefail
-          ls -d /Applications/Xcode*.app
-          # official 2.7 was built with Xcode 27 (DTXcode 2700); older SDKs lack registerSceneAccessory
-          xcode="$(find /Applications -maxdepth 1 -name 'Xcode_27*.app' -print | sort -V | tail -n 1)"
-          test -n "$xcode" || { echo "no Xcode 27 on this runner"; exit 1; }
+          # GitHub has no Xcode 27 (official 2.7 used it); the source is patched to build on the newest 26.x
+          xcode="$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -n 1)"
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
 

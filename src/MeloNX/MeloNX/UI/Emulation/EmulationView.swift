@@ -16,7 +16,7 @@ struct EmulationView: View {
     @StateObject var controllerManager: ControllerManager = .shared
     @StateObject var statisticsHandler: StatisticsHandler = .init()
     @StateObject private var nativeSettingsManager: NativeSettingsManager = .shared
-    private var air = Air.shared
+    private let air = Air.shared   // let: keeps the memberwise init internal on Xcode 26 (Swift < 6.4)
     
     @State var isConnected = false
     
