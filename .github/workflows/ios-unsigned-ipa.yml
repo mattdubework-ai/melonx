@@ -24,7 +24,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,10 @@ jobs:
       - name: Select newest Xcode
         run: |
           set -euo pipefail
-          xcode="$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -n 1)"
+          ls -d /Applications/Xcode*.app
+          # official 2.7 was built with Xcode 27 (DTXcode 2700); older SDKs lack registerSceneAccessory
+          xcode="$(find /Applications -maxdepth 1 -name 'Xcode_27*.app' -print | sort -V | tail -n 1)"
+          test -n "$xcode" || { echo "no Xcode 27 on this runner"; exit 1; }
           sudo xcode-select -s "$xcode/Contents/Developer"
           xcodebuild -version
 
