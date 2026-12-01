@@ -48,7 +48,8 @@ jobs:
         # Switch back to -O once GitHub offers Xcode 27.
         run: |
           set -euo pipefail
-          xcodebuild SWIFT_OPTIMIZATION_LEVEL=-Onone \
+          # ENABLE_DEBUG_DYLIB=NO: with -Onone Xcode otherwise moves the app code into MeloNX.debug.dylib behind a stub
+          xcodebuild SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO \
             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release \
             -sdk iphoneos -destination "generic/platform=iOS" \
             -derivedDataPath "$DERIVED_DATA_PATH" \
