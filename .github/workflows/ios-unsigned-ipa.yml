@@ -43,9 +43,12 @@ jobs:
         run: test -f src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/Ryujinx.Library.dylib
 
       - name: Build unsigned app
+        # shortcut: -Onone because Swift 6.3.3 (Xcode 26.6) crashes in EarlyPerfInliner on Setting<T>.deinit
+        # (NativeSettingsManager.swift). Only the Swift UI layer is unoptimized; the emulator core is the prebuilt dylib.
+        # Switch back to -O once GitHub offers Xcode 27.
         run: |
           set -euo pipefail
-          xcodebuild \
+          xcodebuild SWIFT_OPTIMIZATION_LEVEL=-Onone \
             -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -configuration Release \
             -sdk iphoneos -destination "generic/platform=iOS" \
             -derivedDataPath "$DERIVED_DATA_PATH" \
