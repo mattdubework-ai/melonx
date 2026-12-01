@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
+# skyrim-iphone: the core is the prebuilt official 2.7 binary (LibHac alpha.129 is not public); skip the .NET build.
+[ -f src/Ryujinx.Library/bin/Release/net10.0/ios-arm64/native/Ryujinx.Library.dylib ] && exit 0
+
 [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || true
 [ -f "$HOME/.zprofile" ] && source "$HOME/.zprofile" || true
 [ -f "$HOME/.bash_profile" ] && source "$HOME/.bash_profile" || true
